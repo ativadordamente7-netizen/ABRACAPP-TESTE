@@ -22,6 +22,10 @@
   button.option small { display: block; font-weight: 400; font-size: 13px; color: #B7AFD6; margin-top: 4px; }
   button.nome { background: #0E0B1A; border: 1px solid #7C4DFF; color: #F4F0FF; font-weight: 600; margin-top: 8px; }
   .hidden { display: none; }
+  .painel { display: none; position: fixed; right: 32px; top: 50%; transform: translateY(-50%); width: 390px; height: 760px; border-radius: 24px; border: 1px solid #2B2145; overflow: hidden; background: #0E0B1A; }
+  .painel iframe { width: 100%; height: 100%; border: 0; }
+  .painel .vazio { padding: 24px; color: #B9AED6; font-size: 14px; text-align: center; margin-top: 40%; }
+  @media (min-width: 1000px) { .painel { display: block; } }
   .tag { display: inline-block; font-size: 12px; color: #B7AFD6; border: 1px solid #3A2D5E; border-radius: 999px; padding: 4px 10px; margin-top: 8px; }
   .small { font-size: 13px; color: #8F86B0; margin-top: 10px; }
   .locked { opacity: .55; }
@@ -238,6 +242,13 @@
       $('app-final').textContent = estado.app;
       $('dor-final').textContent = 'Resolve: ' + estado.dor;
       mostrarPasso('resultado');
+      try {
+        localStorage.setItem('modelo_app_personal_v2', JSON.stringify({ nome: estado.app, cor: '#7C4DFF', dif: estado.dor }));
+      } catch (e) {}
+      $('painel-vazio').hidden = true;
+      const frame = $('frame-app');
+      frame.hidden = false;
+      frame.src = 'modelo.html?v=' + Date.now();
     }, 3000);
   };
 
@@ -255,5 +266,9 @@
   montarCardapio();
   mostrarTela();
 </script>
+<aside class="painel" id="painel">
+  <div class="vazio" id="painel-vazio">Seu app vai aparecer aqui quando ficar pronto.</div>
+  <iframe id="frame-app" title="Seu app" hidden></iframe>
+</aside>
 </body>
 </html>
