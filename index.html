@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Abracadapp — crie seu primeiro app</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, system-ui, Segoe UI, Roboto, sans-serif; background: #0E0B1A; color: #F4F0FF; min-height: 100vh; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 24px 18px 40px; }
+  .brand { text-align: center; margin: 18px 0 28px; }
+  .orb { width: 74px; height: 74px; margin: 0 auto 10px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #B69CFF, #5B2EDB 60%, #1B0F3D); box-shadow: 0 0 40px #7C4DFF88; animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.06); box-shadow: 0 0 60px #7C4DFFaa; } }
+  h1 { font-size: 22px; margin: 0; }
+  .sub { color: #B7AFD6; font-size: 14px; margin-top: 6px; }
+  .card { background: #171127; border: 1px solid #2B2145; border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+  .bubble { background: #221A3A; border-radius: 14px; padding: 14px; margin-bottom: 12px; line-height: 1.5; font-size: 15px; }
+  input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #3A2D5E; background: #0E0B1A; color: #F4F0FF; font-size: 16px; margin-bottom: 10px; }
+  button { width: 100%; padding: 14px; border: 0; border-radius: 12px; font-size: 16px; font-weight: 600; background: linear-gradient(90deg, #7C4DFF, #B06CFF); color: #fff; cursor: pointer; margin-top: 6px; }
+  button.ghost { background: transparent; border: 1px solid #3A2D5E; color: #B7AFD6; font-weight: 500; }
+  button.option { text-align: left; background: #0E0B1A; border: 1px solid #3A2D5E; color: #F4F0FF; margin: 8px 0 0; font-weight: 600; }
+  button.option small { display: block; font-weight: 400; font-size: 13px; color: #B7AFD6; margin-top: 4px; }
+  button.nome { background: #0E0B1A; border: 1px solid #7C4DFF; color: #F4F0FF; font-weight: 600; margin-top: 8px; }
+  .hidden { display: none; }
+  .tag { display: inline-block; font-size: 12px; color: #B7AFD6; border: 1px solid #3A2D5E; border-radius: 999px; padding: 4px 10px; margin-top: 8px; }
+  .small { font-size: 13px; color: #8F86B0; margin-top: 10px; }
+  .locked { opacity: .55; }
+  .lista { max-height: 62vh; overflow-y: auto; padding-right: 4px; }
+  .rotulo { font-size: 13px; color: #B7AFD6; margin: 14px 0 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="orb"></div>
+    <h1>Abracadapp</h1>
+    <div class="sub">Escolha uma dor e a gente monta o seu app</div>
+  </div>
+
+  <!-- TELA 1: ENTRADA -->
+  <section id="tela-entrada" class="card">
+    <div class="bubble">Oi! Antes de começar, me diz seu nome para eu te chamar pelo nome.</div>
+    <input id="nome" placeholder="Seu nome" autocomplete="given-name" />
+    <button id="btn-entrar">Entrar</button>
+    <div class="small">Sem cadastro por enquanto. Seu nome fica salvo só neste aparelho.</div>
+  </section>
+
+  <!-- TELA 2: GUIA -->
+  <section id="tela-guia" class="hidden">
+    <div class="card">
+      <div id="saudacao" class="bubble"></div>
+
+      <!-- Passo 1: escolher a dor (cardápio com 20 opções) -->
+      <div id="passo-1">
+        <div class="bubble">Passo 1 de 3. Qual dor do dia a dia você quer resolver? Escolha uma:</div>
+        <div class="lista" id="cardapio"></div>
+      </div>
+
+      <!-- Passo 2: escolher ou digitar o nome do app -->
+      <div id="passo-2" class="hidden">
+        <div class="bubble">Passo 2 de 3. Ótima escolha: <b id="dor-escolhida"></b>. Como você quer chamar o seu app?</div>
+        <div class="rotulo">Sugestões para você escolher:</div>
+        <div id="sugestoes"></div>
+        <div class="rotulo">Ou digite o seu nome:</div>
+        <input id="nome-app" placeholder="Ex.: Minha Rotina" />
+        <button id="btn-nomear">Continuar com este nome</button>
+        <button class="ghost" id="btn-voltar">Voltar e escolher outra dor</button>
+      </div>
+
+      <!-- Passo 3: criar -->
+      <div id="passo-3" class="hidden">
+        <div class="bubble">Passo 3 de 3. Vou montar a primeira versão do <b id="app-escolhido"></b>, pensada só para a dor: <i id="dor-2"></i>.</div>
+        <button id="btn-criar">Criar meu primeiro app</button>
+      </div>
+
+      <!-- Resultado -->
+      <div id="resultado" class="hidden">
+        <div class="bubble">Pronto, <span id="nome-final"></span>! Seu primeiro app está criado (versão de teste). Ele está salvo neste aparelho.</div>
+        <div class="card" style="margin:0">
+          <b id="app-final"></b>
+          <div class="small" id="dor-final"></div>
+          <div class="tag">Versão 1 · protótipo</div>
+        </div>
+        <div class="card locked" style="margin-top:14px">
+          <b>Comunidade</b>
+          <div class="small">Desbloqueia depois que o seu primeiro app estiver pronto. Lá você tira dúvidas e conversa com outros alunos.</div>
+          <div class="tag">Em breve</div>
+        </div>
+        <button class="ghost" id="btn-recomecar">Criar outro app</button>
+      </div>
+    </div>
+    <button class="ghost" id="btn-sair">Sair</button>
+  </section>
+
+</div>
+
+<script>
+  const CHAVE = 'maquina_apps_minima_v2';
+  const $ = (id) => document.getElementById(id);
+
+  // 20 dores do cardápio: cada uma com descrição curta e 3 nomes sugeridos
+  const DORES = [
+    { dor: 'Lembrar contas fixas', desc: 'Avisa antes do vencimento de luz, água, internet e assinaturas.', nomes: ['Contas em Dia', 'Vencimento Certo', 'Lembrete de Contas'] },
+    { dor: 'Organizar pedidos do WhatsApp', desc: 'Cada pedido vira um card com status, sem se perder na conversa.', nomes: ['Pedido Certo', 'Meus Pedidos', 'Fila de Pedidos'] },
+    { dor: 'Cobrar clientes em atraso', desc: 'Prepara uma cobrança educada e pronta para mandar no WhatsApp.', nomes: ['Cobrança Fácil', 'Recebe Logo', 'Cliente em Dia'] },
+    { dor: 'Saber para onde foi o dinheiro', desc: 'Mostra quanto entrou e quanto saiu no mês.', nomes: ['Meu Dinheiro', 'Para Onde Foi', 'Caixa do Mês'] },
+    { dor: 'Controlar a validade dos produtos', desc: 'Avisa o que está perto de vencer para você usar antes.', nomes: ['Validade Certa', 'Use Antes', 'Nada Vencido'] },
+    { dor: 'Organizar a agenda de atendimentos', desc: 'Horários marcados sem precisar de caderno.', nomes: ['Agenda Cheia', 'Meu Horário', 'Atendimento em Dia'] },
+    { dor: 'Controlar os gastos da casa', desc: 'Mostra o mês da casa antes de o dinheiro acabar.', nomes: ['Casa em Ordem', 'Gastos da Casa', 'Mês Sob Controle'] },
+    { dor: 'Organizar pedidos e entregas de delivery', desc: 'Acompanha cada entrega, do pedido até o cliente.', nomes: ['Delivery Certo', 'Minhas Entregas', 'Entrega Rápida'] },
+    { dor: 'Organizar cardápio e preços', desc: 'Cardápio sempre atualizado em um link só.', nomes: ['Meu Cardápio', 'Preço Atualizado', 'Cardápio Digital'] },
+    { dor: 'Controlar fornecedores e pagamentos', desc: 'Mostra o que pagar primeiro quando o dinheiro não dá para tudo.', nomes: ['Pagar Certo', 'Fila de Pagamentos', 'Contas a Pagar'] },
+    { dor: 'Ter uma página online simples', desc: 'Catálogo ou contato em um link, sem site complicado.', nomes: ['Meu Link', 'Minha Vitrine', 'Página Simples'] },
+    { dor: 'Esquecer reuniões e compromissos', desc: 'Lembrete no seu WhatsApp antes de cada compromisso.', nomes: ['Lembrete Certo', 'Minha Agenda', 'Compromisso em Dia'] },
+    { dor: 'Acompanhar clientes e propostas', desc: 'Lista de quem precisa de retorno hoje.', nomes: ['Meus Clientes', 'Retorno Certo', 'Propostas Abertas'] },
+    { dor: 'Controlar prazos de freelancer', desc: 'Nenhum prazo de entrega esquecido.', nomes: ['Prazo Certo', 'Meus Projetos', 'Entrega em Dia'] },
+    { dor: 'Dividir contas entre amigos', desc: 'Divide a conta sem briga, em um link.', nomes: ['Divide Fácil', 'Conta Dividida', 'Rachou Certo'] },
+    { dor: 'Controlar estoque de pequeno negócio', desc: 'Avisa quando um produto está acabando.', nomes: ['Estoque Certo', 'Não Falta Nada', 'Meu Estoque'] },
+    { dor: 'Montar orçamentos rápidos', desc: 'Monta um orçamento em um minuto para enviar.', nomes: ['Orçamento Já', 'Preço Rápido', 'Meu Orçamento'] },
+    { dor: 'Acompanhar treinos e metas', desc: 'Treinos e metas em um só lugar.', nomes: ['Meu Treino', 'Metas em Forma', 'Treino Diário'] },
+    { dor: 'Criar e manter hábitos diários', desc: 'Um hábito por dia, sem complicação.', nomes: ['Hábito Diário', 'Rotina Leve', 'Dia a Dia'] },
+    { dor: 'Organizar estudos e revisões', desc: 'Revisa o que você estudou antes de esquecer.', nomes: ['Revisão Certa', 'Estudo em Dia', 'Meu Estudo'] }
+  ];
+
+  let estado = JSON.parse(localStorage.getItem(CHAVE) || 'null') || { nome: '', dor: '', app: '' };
+
+  function salvar() { localStorage.setItem(CHAVE, JSON.stringify(estado)); }
+
+  function montarCardapio() {
+    const lista = $('cardapio');
+    lista.innerHTML = '';
+    DORES.forEach((item) => {
+      const b = document.createElement('button');
+      b.className = 'option';
+      b.textContent = item.dor;
+      const s = document.createElement('small');
+      s.textContent = item.desc;
+      b.appendChild(s);
+      b.onclick = () => escolherDor(item);
+      lista.appendChild(b);
+    });
+  }
+
+  function escolherDor(item) {
+    estado.dor = item.dor;
+    estado.app = '';
+    $('dor-escolhida').textContent = item.dor.toLowerCase();
+    $('dor-2').textContent = item.dor.toLowerCase();
+    const box = $('sugestoes');
+    box.innerHTML = '';
+    item.nomes.forEach((nome) => {
+      const b = document.createElement('button');
+      b.className = 'nome';
+      b.textContent = nome;
+      b.onclick = () => escolherNome(nome);
+      box.appendChild(b);
+    });
+    salvar();
+    mostrarPasso(2);
+  }
+
+  function escolherNome(nome) {
+    estado.app = nome;
+    $('app-escolhido').textContent = nome;
+    salvar();
+    mostrarPasso(3);
+  }
+
+  function mostrarTela() {
+    const logado = !!estado.nome;
+    $('tela-entrada').classList.toggle('hidden', logado);
+    $('tela-guia').classList.toggle('hidden', !logado);
+    if (logado) {
+      $('saudacao').textContent = 'Oi, ' + estado.nome + '! Vamos criar seu app.';
+      if (estado.app) {
+        $('nome-final').textContent = estado.nome;
+        $('app-final').textContent = estado.app;
+        $('dor-final').textContent = 'Resolve: ' + estado.dor;
+        mostrarPasso('resultado');
+      } else if (estado.dor) {
+        const item = DORES.find((d) => d.dor === estado.dor);
+        if (item) escolherDor(item); else mostrarPasso(1);
+      } else {
+        mostrarPasso(1);
+      }
+    }
+  }
+
+  function mostrarPasso(p) {
+    $('passo-1').classList.toggle('hidden', p !== 1);
+    $('passo-2').classList.toggle('hidden', p !== 2);
+    $('passo-3').classList.toggle('hidden', p !== 3);
+    $('resultado').classList.toggle('hidden', p !== 'resultado');
+  }
+
+  $('btn-entrar').onclick = () => {
+    const nome = $('nome').value.trim();
+    if (!nome) { $('nome').focus(); return; }
+    estado = { nome, dor: '', app: '' };
+    salvar(); montarCardapio(); mostrarTela();
+  };
+
+  $('btn-nomear').onclick = () => {
+    const app = $('nome-app').value.trim();
+    if (!app) { $('nome-app').focus(); return; }
+    escolherNome(app);
+  };
+
+  $('btn-voltar').onclick = () => {
+    estado.dor = ''; estado.app = '';
+    salvar(); mostrarPasso(1);
+  };
+
+  $('btn-criar').onclick = () => {
+    $('nome-final').textContent = estado.nome;
+    $('app-final').textContent = estado.app;
+    $('dor-final').textContent = 'Resolve: ' + estado.dor;
+    mostrarPasso('resultado');
+  };
+
+  $('btn-recomecar').onclick = () => {
+    estado.dor = ''; estado.app = '';
+    salvar(); mostrarTela();
+  };
+
+  $('btn-sair').onclick = () => {
+    localStorage.removeItem(CHAVE);
+    estado = { nome: '', dor: '', app: '' };
+    mostrarTela();
+  };
+
+  montarCardapio();
+  mostrarTela();
+</script>
+</body>
+</html>

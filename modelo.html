@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Meu app — modelo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, system-ui, Segoe UI, Roboto, sans-serif; background: #0E0B1A; color: #F4F0FF; min-height: 100vh; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 22px 16px 40px; }
+  .topo { border-radius: 18px; padding: 18px; margin-bottom: 14px; background: var(--cor, #7C4DFF); color: #fff; }
+  .topo-linha { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .topo h1 { margin: 0; font-size: 22px; }
+  .topo .dif { margin-top: 6px; font-size: 14px; opacity: .92; }
+  .card { background: #171127; border: 1px solid #2B2145; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 16px; margin: 0 0 10px; }
+  .linha { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #2B2145; }
+  .linha:last-child { border-bottom: 0; }
+  .linha .texto { flex: 1; }
+  .linha .texto b { display: block; }
+  .linha small { color: #B7AFD6; }
+  .feito { opacity: .5; text-decoration: line-through; }
+  input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #3A2D5E; background: #0E0B1A; color: #F4F0FF; font-size: 16px; margin-bottom: 8px; }
+  label { display: block; font-size: 13px; color: #B7AFD6; margin: 6px 0 4px; }
+  button { padding: 12px 14px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 600; background: var(--cor, #7C4DFF); color: #fff; cursor: pointer; width: 100%; }
+  button.ghost { background: transparent; border: 1px solid #3A2D5E; color: #B7AFD6; }
+  button.pequeno { width: auto; padding: 8px 10px; font-size: 13px; }
+  button.topo-btn { width: auto; padding: 6px 10px; font-size: 12px; background: rgba(255,255,255,.2); }
+  .cores { display: flex; gap: 10px; margin-bottom: 10px; }
+  .cor { width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; padding: 0; margin: 0; }
+  .cor.ativa { border-color: #fff; }
+  .resumo { display: flex; gap: 8px; margin-bottom: 14px; }
+  .resumo div { flex: 1; background: #171127; border: 1px solid #2B2145; border-radius: 14px; padding: 12px; text-align: center; }
+  .resumo b { display: block; font-size: 18px; }
+  .resumo span { font-size: 12px; color: #B7AFD6; }
+  .vazio { text-align: center; color: #8F86B0; padding: 14px 0; font-size: 14px; }
+  .rodape { font-size: 12px; color: #8F86B0; text-align: center; margin-top: 16px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Tela de personalização (primeiro acesso, ou ao tocar em Personalizar) -->
+  <section id="tela-personalizar" class="card hidden">
+    <h2>Personalize o seu app</h2>
+    <label for="p-nome">Nome do app</label>
+    <input id="p-nome" maxlength="30" placeholder="Ex.: Contas em Dia" />
+
+    <label>Cor do app</label>
+    <div class="cores" id="p-cores"></div>
+
+    <label for="p-dif">Sua frase de diferencial (o que torna o seu app único)</label>
+    <input id="p-dif" maxlength="90" placeholder="Ex.: Lembrete antes do vencimento, sem multa." />
+
+    <button id="btn-salvar-personal">Salvar e abrir o meu app</button>
+    <button class="ghost" id="btn-cancelar-personal" style="margin-top:8px">Cancelar</button>
+  </section>
+
+  <div id="tela-app">
+    <div class="topo" id="topo">
+      <div class="topo-linha">
+        <h1 id="nome-app">Meu app</h1>
+        <button class="topo-btn" id="btn-editar-personal">Personalizar</button>
+      </div>
+      <div class="dif" id="dif-app"></div>
+    </div>
+
+    <div class="resumo">
+      <div><b id="qtd-total">0</b><span id="rot-total">itens</span></div>
+      <div><b id="qtd-pend">0</b><span>pendentes</span></div>
+      <div><b id="valor-total">R$ 0</b><span id="rot-valor">total</span></div>
+    </div>
+
+    <div class="card">
+      <input id="novo-texto" placeholder="Ex.: Conta de luz" />
+      <input id="novo-valor" placeholder="Valor (opcional)" inputmode="decimal" />
+      <input id="novo-data" type="date" />
+      <button id="btn-add">Adicionar</button>
+    </div>
+
+    <div class="card" id="lista"></div>
+
+    <div class="rodape">Os dados ficam salvos só neste aparelho.</div>
+  </div>
+</div>
+
+<script>
+  // Configuração por dor. O mesmo esqueleto serve para as 20 dores: só muda o texto.
+  const CONFIG = {
+    nomePadrao: 'Meu app',
+    corPadrao: '#7C4DFF',
+    difPadrao: 'Lembrete antes do vencimento, sem multa.',
+    cores: ['#7C4DFF', '#FF6B9A', '#2EC4B6', '#FFB703', '#3A86FF'],
+    textos: { item: 'Conta', valor: 'Valor', data: 'Vencimento', total: 'a pagar', rotulo: 'contas' }
+  };
+
+  const CHAVE_DADOS = 'modelo_app_dados_v1';
+  const CHAVE_PERSONAL = 'modelo_app_personal_v2';
+  const $ = (id) => document.getElementById(id);
+  const reais = (n) => 'R$ ' + n.toFixed(2).replace('.', ',');
+
+  let itens = JSON.parse(localStorage.getItem(CHAVE_DADOS) || '[]');
+  let personal = JSON.parse(localStorage.getItem(CHAVE_PERSONAL) || 'null');
+  let corEscolhida = CONFIG.corPadrao;
+
+  function salvar() {
+    localStorage.setItem(CHAVE_DADOS, JSON.stringify(itens));
+    if (personal) localStorage.setItem(CHAVE_PERSONAL, JSON.stringify(personal));
+  }
+
+  function montarCores() {
+    const box = $('p-cores');
+    box.innerHTML = '';
+    CONFIG.cores.forEach((c) => {
+      const b = document.createElement('button');
+      b.className = 'cor' + (c === corEscolhida ? ' ativa' : '');
+      b.style.background = c;
+      b.setAttribute('aria-label', 'Cor ' + c);
+      b.onclick = () => { corEscolhida = c; montarCores(); };
+      box.appendChild(b);
+    });
+  }
+
+  function abrirPersonalizar() {
+    corEscolhida = (personal && personal.cor) || CONFIG.corPadrao;
+    $('p-nome').value = (personal && personal.nome) || '';
+    $('p-dif').value = (personal && personal.dif) || '';
+    montarCores();
+    $('tela-personalizar').classList.remove('hidden');
+    $('tela-app').classList.add('hidden');
+  }
+
+  function fecharPersonalizar() {
+    $('tela-personalizar').classList.add('hidden');
+    $('tela-app').classList.remove('hidden');
+  }
+
+  function aplicarPersonal() {
+    const p = personal || { nome: CONFIG.nomePadrao, cor: CONFIG.corPadrao, dif: CONFIG.difPadrao };
+    document.documentElement.style.setProperty('--cor', p.cor);
+    $('nome-app').textContent = p.nome;
+    $('dif-app').textContent = p.dif;
+    $('rot-total').textContent = CONFIG.textos.rotulo;
+    $('rot-valor').textContent = CONFIG.textos.total;
+    $('novo-texto').placeholder = 'Ex.: ' + CONFIG.textos.item;
+    $('novo-valor').placeholder = CONFIG.textos.valor + ' (opcional)';
+  }
+
+  function render() {
+    const lista = $('lista');
+    lista.innerHTML = '';
+    if (itens.length === 0) {
+      lista.innerHTML = '<div class="vazio">Nenhum item ainda. Adicione o primeiro acima.</div>';
+    }
+    itens.forEach((it, i) => {
+      const linha = document.createElement('div');
+      linha.className = 'linha' + (it.feito ? ' feito' : '');
+      const texto = document.createElement('div');
+      texto.className = 'texto';
+      const b = document.createElement('b');
+      b.textContent = it.texto;
+      const s = document.createElement('small');
+      s.textContent = [it.valor ? reais(it.valor) : '', it.data ? CONFIG.textos.data + ': ' + formatarData(it.data) : ''].filter(Boolean).join(' · ');
+      texto.appendChild(b); texto.appendChild(s);
+      const ok = document.createElement('button');
+      ok.className = 'pequeno';
+      ok.textContent = it.feito ? 'Desfazer' : 'Feito';
+      ok.onclick = () => { itens[i].feito = !itens[i].feito; salvar(); render(); };
+      const del = document.createElement('button');
+      del.className = 'pequeno ghost';
+      del.textContent = 'Excluir';
+      del.onclick = () => { itens.splice(i, 1); salvar(); render(); };
+      linha.appendChild(texto); linha.appendChild(ok); linha.appendChild(del);
+      lista.appendChild(linha);
+    });
+    const pend = itens.filter((x) => !x.feito);
+    const soma = pend.reduce((acc, x) => acc + (x.valor || 0), 0);
+    $('qtd-total').textContent = itens.length;
+    $('qtd-pend').textContent = pend.length;
+    $('valor-total').textContent = reais(soma);
+  }
+
+  function formatarData(iso) {
+    const [a, m, d] = iso.split('-');
+    return d + '/' + m + '/' + a;
+  }
+
+  $('btn-salvar-personal').onclick = () => {
+    const nome = $('p-nome').value.trim();
+    if (!nome) { $('p-nome').focus(); return; }
+    personal = { nome, cor: corEscolhida, dif: $('p-dif').value.trim() || CONFIG.difPadrao };
+    salvar();
+    aplicarPersonal();
+    fecharPersonalizar();
+  };
+
+  $('btn-cancelar-personal').onclick = () => {
+    if (!personal) { personal = { nome: CONFIG.nomePadrao, cor: CONFIG.corPadrao, dif: CONFIG.difPadrao }; }
+    fecharPersonalizar();
+  };
+
+  $('btn-editar-personal').onclick = abrirPersonalizar;
+
+  $('btn-add').onclick = () => {
+    const texto = $('novo-texto').value.trim();
+    if (!texto) { $('novo-texto').focus(); return; }
+    const valorBruto = $('novo-valor').value.replace(',', '.').trim();
+    const valor = valorBruto ? parseFloat(valorBruto) : 0;
+    itens.push({ texto, valor: isNaN(valor) ? 0 : valor, data: $('novo-data').value, feito: false });
+    $('novo-texto').value = ''; $('novo-valor').value = ''; $('novo-data').value = '';
+    salvar(); render();
+  };
+
+  // Primeiro acesso: abre a personalização antes do app
+  aplicarPersonal();
+  render();
+  if (!personal) { abrirPersonalizar(); }
+</script>
+</body>
+</html>
