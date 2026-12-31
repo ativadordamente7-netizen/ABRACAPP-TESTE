@@ -221,10 +221,24 @@
   };
 
   $('btn-criar').onclick = () => {
-    $('nome-final').textContent = estado.nome;
-    $('app-final').textContent = estado.app;
-    $('dor-final').textContent = 'Resolve: ' + estado.dor;
-    mostrarPasso('resultado');
+    const btn = $('btn-criar');
+    btn.disabled = true;
+    const status = document.createElement('div');
+    status.className = 'bubble';
+    status.textContent = 'Montando seu app...';
+    $('passo-3').appendChild(status);
+    const frases = ['Montando seu app...', 'Colocando a sua dor no centro...', 'Aplicando a sua personalização...', 'Quase pronto...'];
+    let i = 0;
+    const t = setInterval(() => { i++; status.textContent = frases[i % frases.length]; }, 750);
+    setTimeout(() => {
+      clearInterval(t);
+      status.remove();
+      btn.disabled = false;
+      $('nome-final').textContent = estado.nome;
+      $('app-final').textContent = estado.app;
+      $('dor-final').textContent = 'Resolve: ' + estado.dor;
+      mostrarPasso('resultado');
+    }, 3000);
   };
 
   $('btn-recomecar').onclick = () => {
